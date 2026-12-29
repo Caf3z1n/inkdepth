@@ -39,7 +39,7 @@ Moderate contrast changes and compression keep the correlation high. Shifts of o
 
 Run on 29 December 2026 with [`repair_published.py`](../examples/repair_published.py). The volumes, the places and the pass rule were written down before each run.
 
-**Second run: the middle of all 18.** One window of 128 x 128 pixels of level 2, about 1 mm wide, in the middle of each volume. We predicted from an earlier check, which compared a smaller window (32 x 32) at the same place, that 9 would be repaired and 9 refused. A window counted only if at least half of its stored voxels were not blank. In all 18, all of them were.
+**Second run: the middle of all 18.** One window of 128 x 128 pixels of level 2 in the middle of each volume. We predicted from an earlier check, which compared a smaller window (32 x 32) at the same place, that 9 would be repaired and 9 refused. A window counted only if at least half of its stored voxels were not blank. In all 18, all of them were.
 
 - **Repaired, 9 of 9:** `0009b/auto_grown_20250919055754487_inp_hr_2um`, `0139/w016_2025010815`, `0139/w017_2025010815`, `0139/w028_20260115221`, `0500p2/-1`, `814/814_46527_2um_try2`, `841/auto_grown_20260220144552896`, `841/auto_grown_20260220174252405`, `841/w00`. Each went from 17 layers to 65. The 17 stored layers were compared with their rebuild at all 278,528 voxels, and none was more than 1 grey level away. A second check with separate code, at 96 pixels in each window, compared the 48 recovered layers with the plain mean of the full-size voxels. The largest gap was 0.5, which is rounding.
 - **Refused, 9 of 9, with nothing written:**
@@ -61,6 +61,19 @@ A larger window, 512 x 512 pixels of the PHerc. 814 volume, was planned too. Its
 **First run: 5% of one volume, and a mistake in our plan.** The first 128 rows of `814/814_46527_2um_try2`, at full width, came back with 65 layers, within 1 grey level at all 7,159,040 stored voxels. Most of that strip is background: about 10% of the recovered layers was not blank. Of two volumes that should have been refused, one was (PHerc. 139 w029, difference 46) and one was not (PHerc. 1667 w013). We had chosen the first corner of the volume, and there both copies are blank, so there was no mismatch to find. By the rule that we had set, that run failed. The second run was planned to avoid this, and w013 was refused in it.
 
 **The lesson for users:** a repair of one part says nothing about the rest of the volume. The command line tool always reads every stored voxel of the level.
+
+## What villa does with a cut volume
+
+[`villa_loaders.py`](../examples/villa_loaders.py) gives villa's own loaders a volume of 65 layers, whole and then cut to 17 at level 2. Run on 29 December 2026 with villa main `c85d0ea`:
+
+| villa step, at level 2 | Whole volume | Cut volume |
+|---|---|---|
+| Inference with a 17-layer model | reads layers 24 to 40 | **runs without a warning, reads layers 0 to 16** |
+| Training with a fixed 17-layer window | reads layers 24 to 40 | **runs without a warning, reads layers 0 to 16** |
+| Training with the shipped 9 µm recipe, which moves the window by up to 2 layers | runs | stops: the window "exceeds array shape" |
+| `prepare_9um_isotropic_input` | stops: it needs 84 layers | stops, with the same message |
+
+So one of the four stops because of the damage, and its message speaks of the window, not of a volume that lost layers. No step compares the depth with the metadata. Pull requests that proposed such a refusal (#2256, #2282, #2501 and #2933) were closed without being merged.
 
 ## What this means in practice
 

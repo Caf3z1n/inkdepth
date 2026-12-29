@@ -2,7 +2,19 @@
 
 **Find surface volumes that lost depth, repair them, and prove the repair before an ink model reads them.**
 
-A surface volume stores the papyrus sheet and a few layers above and below it, at several sizes. Ink models usually read a smaller size. In 18 of the 33 ink volumes on the Vesuvius Challenge Hugging Face bucket, that smaller copy keeps only the first 17 of 65 layers, while its metadata says that all of them are there ([villa #2107](https://github.com/ScrollPrize/villa/issues/2107), found by EhimenNathan and reproduced by AndreasHad04). villa's 9 µm ink recipe reads a window of [17 layers](https://github.com/ScrollPrize/villa/blob/main/vesuvius/src/vesuvius/ink_detection/configs/aligned21_hybrid_3d2d.json), so the shape fits. The model then sees one side of the sheet in place of the whole depth, and nothing fails. The reporter measured AUC 0.54 on such an input, and 0.91 to 0.93 once it was rebuilt.
+A surface volume stores the papyrus sheet and a few layers above and below it, at several sizes. Ink models usually read a smaller size. In 18 of the 33 ink volumes on the Vesuvius Challenge Hugging Face bucket, that smaller copy keeps only the first 17 of 65 layers, while its metadata says that all of them are there ([villa #2107](https://github.com/ScrollPrize/villa/issues/2107), found by EhimenNathan and reproduced by AndreasHad04). villa's 9 µm model reads a window of [17 layers](https://github.com/ScrollPrize/villa/blob/main/vesuvius/src/vesuvius/ink_detection/configs/aligned21_hybrid_3d2d.json), so the shape fits and inference runs. On a whole volume it reads layers 24 to 40, around the sheet. On a cut one it reads layers 0 to 16, all on one side of it, and [nothing says so](docs/DAMAGED_VOLUMES.md#what-villa-does-with-a-cut-volume). The reporter measured AUC 0.54 on such an input, and 0.91 to 0.93 once it was rebuilt.
+
+## Why this exists
+
+Ink detection models use a reduced version of the papyrus. The problem is that, in 18 of the published volumes, this version has only 17 of the 65 layers it should have, and none of the programs warns about it.
+
+I used AI agents to develop and test a tool that does this check in about a second and automatically fixes what can be fixed. If it finds a mismatch between the copies, it stops and says so.
+
+That way, nobody runs the risk of training a model with a good part of the papyrus missing without even noticing.
+
+_(My words, edited and translated from Portuguese with AI help.)_
+
+## What it does
 
 <!-- Figure made by: python examples/demo.py -->
 ![The same window of PHerc. 9B from a cut copy, rebuilt by inkdepth, and as published](docs/images/demo.png)
@@ -108,7 +120,7 @@ patch = volume[:, 1280:1408, 3072:3200]
 - `repair` counts chunks that were never written as zeros, as Zarr defines, and reports how many there were. `export` and `DepthView` refuse them.
 - `repair` writes one level, not a new pyramid. Choose the level whose pixel size your model expects: for a 9.6 µm model that is level 2 of a 2.4 µm render, and level 1 of a 4.7 µm one.
 - Zarr v2, `uint8`, ZYX order, raw or Blosc chunks, integer scale factors.
-- Whole volumes were repaired only after we cut healthy ones on purpose. Of the damaged Hugging Face volumes we repaired only windows: about 1 mm of papyrus in the middle of each one that can be repaired, and a strip of 5% of a PHerc. 814 volume.
+- Whole volumes were repaired only after we cut healthy ones on purpose. Of the damaged Hugging Face volumes we repaired only windows: 128 x 128 pixels in the middle of each one that can be repaired, and a strip of 5% of a PHerc. 814 volume.
 - **Our ink test is small and the damage in it is simulated.** It shows a clear effect in two scrolls of six. Most of its labels are ink maps made by another model. We did not run the challenge's released model. The AUC of 0.54 and 0.91 to 0.93 is the reporter's.
 
 ## Reproduce
@@ -125,6 +137,7 @@ python examples/ink_depth_test.py        ...             # the ink test, see doc
 python examples/ink_depth_round2.py      ...
 python examples/ink_depth_distance.py    ...
 python examples/mismatch_controls.py     --cache data    # needs Pillow
+VILLA_PYTHON examples/villa_loaders.py                   # with PYTHONPATH=VILLA/vesuvius/src
 ```
 
 ## Credits
