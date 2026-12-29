@@ -28,7 +28,8 @@ The original volume is never changed.
 | Does villa's ink preparation run on it? | a PHerc. 814 volume, 109 layers | `prepare_9um_isotropic_input` stops on the damaged copy, with "Cannot take 84 centered planes from 28". On the repaired copy it runs, and the model input is within 2 grey levels of the one from the published volume, 85.2% identical |
 | Does the lost depth matter for ink? | healthy volumes **cut by us**, a small model trained from scratch, test tiles from the other side of the same segment | Against the challenge's own ink labels, AUC goes from **0.546 to 0.676 in PHerc. 9B** and from **0.545 to 0.726 in PHerc. Paris 4**, while in the other four scrolls the model learned too little to say. In PHerc. 9B it repeats in three segments against published ink maps: 0.51 to 0.54 cut, 0.88 to 0.95 at full depth. See [docs/INK_TEST.md](docs/INK_TEST.md) |
 | Which open volumes are affected? | all 1,009 surface volumes in the open data bucket with a readable pyramid, 14 scrolls | **none.** The defect is in the Hugging Face copies |
-| And the damaged volumes themselves? | 33 Hugging Face volumes | 18 still cut on 29 December, 48 of 65 layers missing. **In 9 of the 18, the small copy also does not match its own full-size copy.** `repair` is built to stop on such volumes, see [docs/DAMAGED_VOLUMES.md](docs/DAMAGED_VOLUMES.md) |
+| And the damaged volumes themselves? | 33 Hugging Face volumes | 18 still cut on 29 December, 48 of 65 layers missing. **In 9 of the 18, the small copy also does not match its own full-size copy** |
+| Does `repair` work on them? | a window of papyrus from the middle of each of the 18, the outcome predicted for each before the run | **18 of 18 as predicted.** The 9 that match got all 65 layers back, within 1 grey level at every voxel. The other 9 were refused, with nothing written. No whole volume was repaired, see [docs/DAMAGED_VOLUMES.md](docs/DAMAGED_VOLUMES.md) |
 | Is reading on the fly practical? | 14 scrolls, 16 windows each at 50% overlap | same bytes, **2.0 to 2.5 times faster** than rebuilding each window |
 
 The one-grey-level difference is rounding: the published copies were halved in steps, and the rebuild averages once.
@@ -107,7 +108,7 @@ patch = volume[:, 1280:1408, 3072:3200]
 - `repair` counts chunks that were never written as zeros, as Zarr defines, and reports how many there were. `export` and `DepthView` refuse them.
 - `repair` writes one level, not a new pyramid. Choose the level whose pixel size your model expects: for a 9.6 µm model that is level 2 of a 2.4 µm render, and level 1 of a 4.7 µm one.
 - Zarr v2, `uint8`, ZYX order, raw or Blosc chunks, integer scale factors.
-- The repair was measured on healthy volumes that we cut on purpose. The Hugging Face volumes were only checked, not repaired whole.
+- Whole volumes were repaired only after we cut healthy ones on purpose. Of the damaged Hugging Face volumes we repaired only windows: about 1 mm of papyrus in the middle of each one that can be repaired, and a strip of 5% of a PHerc. 814 volume.
 - **Our ink test is small and the damage in it is simulated.** It shows a clear effect in two scrolls of six. Most of its labels are ink maps made by another model. We did not run the challenge's released model. The AUC of 0.54 and 0.91 to 0.93 is the reporter's.
 
 ## Reproduce
@@ -119,6 +120,7 @@ python examples/public_checks.py audit                   # about a minute
 python examples/public_checks.py rebuild --cache data
 python examples/public_checks.py reuse   --cache data
 python examples/huggingface_2107.py      --cache data
+python examples/repair_published.py      --centre --rows 128 --columns 128   # part of one damaged volume, about 160 MB
 python examples/ink_depth_test.py        ...             # the ink test, see docs/INK_TEST.md
 python examples/ink_depth_round2.py      ...
 python examples/ink_depth_distance.py    ...
