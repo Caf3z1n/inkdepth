@@ -1,0 +1,46 @@
+# The 33 Hugging Face volumes
+
+Checked on 29 December 2026 on Windows with an earlier revision of [`huggingface_2107.py`](../examples/huggingface_2107.py), which reported totals and the largest difference only.
+
+| | Result |
+|---|---|
+| Volumes read | 33 of 33 |
+| Level 2 still cut in depth | **18**, the same number as in October |
+| Planes a reader of level 2 never gets | 48 of 65, in every damaged volume |
+| Largest difference between a stored plane and its rebuild | **135 of 255. Our limit, set before the run, was 1, so this part failed** |
+
+## Why the difference is so large
+
+**It is not one bad voxel.** The reporter measured the same comparison in October with separate code and published every plane ([pyramid_pixel_all.json](https://github.com/EhimenNathan/vesuvius-ink-generalization/tree/main/pyramid-repair/evidence)). We grouped those numbers by volume:
+
+| Damaged volumes | Mean difference from level 0 | Correlation, volume median |
+|---|---|---|
+| 9: PHerc. 9B (1), 139 w016, w017 and w028, and five others | 0.33 grey levels, rounding | 0.993 to 1.000 |
+| **9: PHerc. 139 w029 and w030, 1667 w013, w018, w023, w028, w029 and w031, and the 500p2a volume in the `unused` folder** | **0.7 to 15.9, on every one of the 17 planes** | **0.857 to 0.995** |
+
+**It is not the reader.** The same code on 35 healthy volumes of 14 scrolls never differs by more than 1, and on synthetic cut volumes it differs by 0. The reporter's code found the mismatch too.
+
+**The likely cause is position, not brightness or compression.** We changed healthy volumes in one known way at a time ([`mismatch_controls.py`](../examples/mismatch_controls.py), 16 volumes, 17 planes each):
+
+| Change | Correlation, median [range] | Mean difference, median [range] | Largest |
+|---|---|---|---:|
+| Rounding only | 1.000 | 0.2 [0.2, 0.3] | 0 |
+| Depth shifted by 1 plane | 0.962 [0.925, 0.970] | 6.3 [3.6, 9.5] | 73 |
+| Depth shifted by 2 planes | 0.862 [0.739, 0.887] | 12.2 [6.8, 18.1] | 135 |
+| Image shifted by 2 full-size pixels | 0.964 [0.928, 0.983] | 5.0 [2.7, 7.6] | 96 |
+| Image shifted by 4 full-size pixels | 0.881 [0.770, 0.941] | 9.2 [5.1, 14.2] | 180 |
+| Contrast x1.2, offset -15 | 1.000 [0.998, 1.000] | 6.2 [3.9, 7.9] | 30 |
+| Gamma 0.7 | 0.998 [0.997, 0.999] | 31.2 [28.7, 32.3] | 34 |
+| JPEG quality 10 | 0.988 [0.974, 0.994] | 3.4 [2.9, 3.5] | 16 |
+
+Moderate contrast changes and compression keep the correlation high. Shifts of one or two planes, or of a few pixels, give the values seen in the worst volumes. So in these nine the small copies and the full-size copy were probably rendered from slightly different surfaces. **This is an inference.** We have not measured the shift on the volumes themselves, and heavy clipping is not ruled out.
+
+## What this means in practice
+
+- **Nine volumes:** the 17 stored planes come from the full-size copy, and `inkdepth repair` can add the 48 missing ones. We have not run it on them whole.
+- **The other nine:** the rebuild is a correct reduction of the full-size copy, but that copy is not the one the small levels were made from. Before training on them, check which of the two the ink labels were drawn on. Rebuilding only the small levels does not answer that.
+- `inkdepth check --pixels` reports this mismatch for any volume, and `inkdepth repair` stops on it.
+
+## Not known
+
+Which copy is the intended one, and whether the labels line up with it. We did not measure ink detection.

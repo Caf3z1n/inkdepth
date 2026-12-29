@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inkdepth"
+version = "0.1.0"
+description = "Full-depth windows from papyrus surface volumes whose coarse pyramid levels lost depth"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE*"]
+requires-python = ">=3.11,<3.14"
+dependencies = ["numpy>=2.0", "zarr==2.18.7", "numcodecs==0.15.2"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+demo = ["matplotlib>=3.8", "tifffile", "imagecodecs"]
+
+[project.scripts]
+inkdepth = "inkdepth.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

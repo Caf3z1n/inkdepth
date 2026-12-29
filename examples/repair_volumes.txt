@@ -1,0 +1,12 @@
+# The smallest published surface volume of each scroll, up to 1.1 GB at full size and at least 28 layers.
+PHerc0009B/segments/20250511200236/surface-volumes/8.64um-1.2m-116keV-volume-20250521125136.zarr
+PHerc0139/segments/20260422000000-title_2026042222_zmid_flatboi/surface-volumes/9.362um-1.2m-113keV-volume-20250728140407-t2.zarr
+PHerc0211/segments/20261028201525-crop1711-lines123-v9/surface-volumes/9.362um-1.2m-113keV-volume-20250821151803.zarr
+PHerc0306B/segments/20261028110559-w074own_touchup_V5Rc/surface-volumes/8.64um-1.2m-116keV-volume-20250521133212.zarr
+PHerc0343/segments/20261007213123-concat_w047-w048_R5B2_z9500-11000/surface-volumes/8.64um-1.2m-116keV-volume-20250521140437.zarr
+PHerc0343P/segments/20250905172054-1_b2/surface-volumes/8.64um-1.2m-116keV-volume-20250521134555.zarr
+PHerc0500P2/segments/20250919184428-0500P2-wrap01_0919/surface-volumes/9.362um-1.2m-113keV-volume-20250820143440-t2.zarr
+PHerc0800/segments/20251029010146-auto_grown_20251029010146642/surface-volumes/8.64um-1.2m-116keV-volume-20250521135224.zarr
+PHerc0814/segments/20260225160055-auto_grown_20260225160055913/surface-volumes/9.362um-1.2m-113keV-volume-20250804134230-t2.zarr
+PHerc0841/segments/20260221022814-auto_grown_20260220174252405/surface-volumes/9.366um-1.2m-113keV-volume-20250821151531.zarr
+PHerc1447/segments/20250502183138-auto_grown_20250502162038685/surface-volumes/8.64um-1.2m-116keV-volume-20250521151220.zarr
